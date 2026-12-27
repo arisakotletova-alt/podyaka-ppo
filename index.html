@@ -38,7 +38,7 @@
           <tr>
             <td align="center"><a href="#cats" id="disco" aria-label="Диско-світло" role="button" aria-pressed="false"><font size="5">💿</font></a></td>
             <td width="76%" align="center" id="hearts" aria-hidden="true"><font color="#ff9eed">*　.　★　.　*　.　★　.　*</font></td>
-            <td width="12%"></td>
+            <td width="12%" align="center"><button type="button" id="music" aria-label="Музика" aria-pressed="false" hidden><font size="5" id="music-icon" aria-hidden="true">♫</font></button></td>
           </tr>
         </table>
       </td>
@@ -128,25 +128,34 @@ for (const cat of cats) {
   cat.link = document.createElement("a");
   cat.link.href = "#cats";
   cat.link.setAttribute("role", "button");
-  cat.link.setAttribute("aria-label", cat.name + ", музика");
-  cat.link.setAttribute("aria-pressed", "false");
+  cat.link.setAttribute("aria-label", cat.name + ", конфеті");
   cat.link.addEventListener("click", (event) => {
     event.preventDefault();
-    if (track.paused) {
-      const playback = track.play();
-      if (playback && playback.catch) playback.catch((error) => {
-        if (error.name !== "AbortError") {
-          track.hidden = false;
-          console.warn("Трек недоступний.", error);
-        }
-      });
-    } else track.pause();
+    launchConfetti(cat.canvas);
   });
   cat.link.appendChild(cat.canvas);
 }
 
+const musicButton = byId("music");
+musicButton.addEventListener("click", () => {
+  if (!track.paused) {
+    track.pause();
+    return;
+  }
+  const playback = track.play();
+  if (playback && playback.catch) playback.catch((error) => {
+    if (error.name !== "AbortError") {
+      track.hidden = false;
+      console.warn("Трек недоступний.", error);
+    }
+  });
+});
+musicButton.hidden = false;
+track.hidden = true;
+
 function showMusic(playing) {
-  for (const cat of cats) cat.link.setAttribute("aria-pressed", String(playing));
+  musicButton.setAttribute("aria-pressed", String(playing));
+  byId("music-icon").textContent = playing ? "Ⅱ" : "♫";
 }
 
 track.addEventListener("playing", () => showMusic(true));
@@ -217,7 +226,6 @@ function renderCats(time) {
   if (byId("cats").hidden) {
     byId("cats").hidden = false;
     byId("cats-fallback").hidden = true;
-    track.hidden = true;
   }
 }
 
@@ -490,30 +498,39 @@ byId("download").addEventListener("click", (event) => {
 
 const confettiColors = ["#ffed00", "#ff4bb9", "#00d7ff", "#9aff36", "#f97034"];
 let confetti = [];
+let confettiTarget = null;
 
-useLink("confetti", () => {
+function launchConfetti(target) {
   const width = verseCanvas.width;
   const height = verseCanvas.height;
   const started = performance.now();
+  confettiTarget = target;
   confetti = Array.from({ length: 88 }, (_, index) => ({
-    x: Math.random() * width, y: Math.random() * height * (reducedMotion.matches ? 1 : .35),
+    x: width * (target ? .35 + Math.random() * .3 : Math.random()),
+    y: height * (target ? .25 + Math.random() * .3 : Math.random() * (reducedMotion.matches ? 1 : .35)),
     fall: 24 + Math.random() * 90, spin: Math.random() * 12 - 6, started,
     color: confettiColors[index % confettiColors.length]
   }));
-  byId("homepage").setAttribute("bordercolor", confettiColors[Math.floor(Math.random() * confettiColors.length)]);
-});
+  if (!target) byId("homepage").setAttribute("bordercolor", confettiColors[Math.floor(Math.random() * confettiColors.length)]);
+}
+
+useLink("confetti", () => launchConfetti(null));
 
 function drawConfetti(time, context, width, height) {
   if (!confetti.length) return;
   const elapsed = (time - confetti[0].started) / 1000;
   if (elapsed > 2.4) {
     confetti = [];
+    confettiTarget = null;
     return;
   }
+  if (confettiTarget && confettiTarget !== context.canvas) return;
   for (const piece of confetti) {
     context.save();
     const fall = reducedMotion.matches ? 0 : elapsed;
-    context.translate(piece.x / verseCanvas.width * width + Math.sin(fall * 4 + piece.spin) * 19 * fall, piece.y / verseCanvas.height * height + fall * piece.fall);
+    const spread = confettiTarget ? piece.spin * fall * 5 : Math.sin(fall * 4 + piece.spin) * 19 * fall;
+    const drop = confettiTarget ? fall * (piece.fall * fall - 65) : fall * piece.fall;
+    context.translate(piece.x / verseCanvas.width * width + spread, piece.y / verseCanvas.height * height + drop);
     context.rotate(piece.spin * fall + .3);
     context.fillStyle = piece.color;
     context.fillRect(0, 0, width < 150 ? 4 : 10, width < 150 ? 3 : 5);
