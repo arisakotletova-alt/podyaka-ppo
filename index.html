@@ -181,7 +181,8 @@ function drawCats(time) {
     const context = canvas.getContext("2d");
     const width = canvas.width;
     const height = canvas.height;
-    const frame = reducedMotion.matches ? 0 : Math.floor(time / (track.paused ? 350 : 190) + index * .7) % 4;
+    const frameDuration = (track.paused ? 350 : 190) * (reducedMotion.matches ? 1.7 : 1);
+    const frame = Math.floor(time / frameDuration + index * .7) % 4;
     const hasEffects = disco || confetti.length > 0;
     if (!hasEffects && cat.paintedFrame === frame) return;
     cat.paintedFrame = hasEffects ? null : frame;
@@ -619,6 +620,7 @@ function resizeDroneField() {
 
 function flyDrones(time) {
   const seconds = droneTime === null ? 0 : Math.max(0, Math.min((time - droneTime) / 1000, .05));
+  const travelTime = seconds * (reducedMotion.matches ? .45 : 1);
   droneTime = time;
 
   drones.forEach((drone, index) => {
@@ -640,10 +642,9 @@ function flyDrones(time) {
     }
 
     if (!drone.canvas.matches(":popover-open")) drone.canvas.showPopover();
-    if (reducedMotion.matches) return;
 
-    drone.x += drone.vx * seconds;
-    drone.y += drone.vy * seconds;
+    drone.x += drone.vx * travelTime;
+    drone.y += drone.vy * travelTime;
     let bounced = false;
     if (drone.x <= 0 || drone.x >= droneBounds.x) {
       drone.x = Math.max(0, Math.min(drone.x, droneBounds.x));
