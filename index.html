@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>!!! дЯкуЮ !!!</title>
 </head>
-<body bgcolor="#21135b" text="#ffffc8" link="#17008e" vlink="#17008e">
+<body background="assets/stars.png" bgcolor="#21135b" text="#ffffc8" link="#17008e" vlink="#17008e">
 <center>
-  <table id="homepage" width="320" border="7" bordercolor="#ffc400" bgcolor="#320089" cellspacing="4" cellpadding="3">
+  <table id="homepage" width="300" border="7" bordercolor="#ffc400" bgcolor="#320089" cellspacing="4" cellpadding="3">
     <tr>
       <td bgcolor="#ffff00">
         <marquee scrollamount="5" aria-hidden="true">
@@ -32,7 +32,8 @@
     </tr>
     <tr>
       <td>
-        <table id="cats" aria-label="Танцюючі коти" width="100%" cellpadding="0" cellspacing="2" border="2" bordercolor="#00e5ff" bgcolor="#290067"><tbody></tbody></table>
+        <img id="cats-fallback" src="assets/fallback-cats.gif" width="100%" alt="Шестеро танцюючих котів">
+        <table id="cats" aria-label="Танцюючі коти" width="100%" cellpadding="0" cellspacing="2" border="2" bordercolor="#00e5ff" bgcolor="#290067" hidden><tbody></tbody></table>
         <table width="100%" border="0">
           <tr>
             <td align="center"><a href="#cats" id="disco" aria-label="Диско-світло" role="button" aria-pressed="false"><font size="5">💿</font></a></td>
@@ -44,11 +45,20 @@
     </tr>
   </table>
 
+  <audio id="track" controls preload="none" loop src="assets/track.mp3"></audio>
   <br>
-  <table id="poem" width="320" border="6" bordercolor="#ff43a8" bgcolor="#ffe183" cellpadding="0" cellspacing="3" aria-label="Вірш">
+  <table id="poem" width="300" border="6" bordercolor="#ff43a8" bgcolor="#ffe183" cellpadding="0" cellspacing="3" aria-label="Вірш">
     <tr>
       <td align="center">
-        <a href="#poem" id="verse" aria-label="Між сотнею щоденних справ" role="button">
+        <details id="verse-fallback">
+          <summary><font color="#650055" size="4">Між сотнею щоденних справ</font></summary>
+          <font color="#650055">
+            <p>ти знаходиш хвилину<br>зупинитись і допомогти.<br>Дякую за цю хвилину.</p>
+            <p>Гривня до гривні, крок до мети.<br>Цей збір тримається на людях,<br>які діляться тим, чим можуть.<br>І серед них є ти.</p>
+            <p>Колись цей збір закриється.<br>У когось стане легшим день.<br>І в цьому буде твоя частинка.<br>Дякую, що ти поруч.</p>
+          </font>
+        </details>
+        <a href="#poem" id="verse" aria-label="Між сотнею щоденних справ" role="button" hidden>
           <canvas id="verse-canvas" width="220" height="160" aria-hidden="true"></canvas>
         </a>
       </td>
@@ -56,26 +66,26 @@
   </table>
 
   <br><br>
-  <table id="diploma" width="300" border="4" bordercolor="#0000ff" bgcolor="#f7cf45" cellpadding="2" cellspacing="3" aria-label="Диплом за донат">
+  <table id="diploma" width="290" border="4" bordercolor="#0000ff" bgcolor="#f7cf45" cellpadding="2" cellspacing="3" aria-label="Диплом за донат">
     <tr>
       <td align="center">
-        <a href="#diploma" id="personalize" aria-label="Прізвище та ім’я на дипломі">
+        <img id="diploma-fallback" src="assets/diploma-preview.png" width="100%" alt="Диплом за донат із печаткою фонду">
+        <a href="#diploma" id="personalize" aria-label="Прізвище та ім’я на дипломі" hidden>
           <canvas id="diploma-canvas" width="235" height="332" aria-hidden="true"></canvas>
         </a>
       </td>
     </tr>
-    <tr><td align="right"><a href="#diploma" id="download" aria-label="Зберегти диплом у PNG"><font size="5">💾</font></a></td></tr>
+    <tr><td align="right"><a href="assets/diploma-preview.png" download="диплом-за-донат.png" id="download" aria-label="Зберегти диплом у PNG"><font size="5">💾</font></a></td></tr>
   </table>
 </center>
 
-<dialog id="name-dialog" aria-label="Прізвище та ім’я">
+<dialog id="name-dialog" aria-label="Прізвище та ім’я" hidden>
   <form method="dialog">
     <input id="name" type="text" autocomplete="name" maxlength="80" size="18" aria-label="Прізвище та ім’я" autofocus>
     <button type="submit" aria-label="Підтвердити ім’я">✓</button>
   </form>
 </dialog>
 
-<audio id="track" preload="none" loop src="assets/track.mp3"></audio>
 <img id="original-cats" hidden alt="" src="photo_2026-12-27_03-00-49.jpg">
 <img id="new-cats" hidden alt="" src="15488e33-218a-4c4c-8d21-3c5bd2cbae58.png">
 <img id="drone-art" hidden alt="" src="Shahed-136.png">
@@ -85,7 +95,7 @@
 
 <script>
 const byId = (id) => document.getElementById(id);
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const reducedMotion = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
 const track = byId("track");
 const originalCats = byId("original-cats");
 const newCats = byId("new-cats");
@@ -108,21 +118,8 @@ function useLink(id, action) {
   });
 }
 
-function makeStarBackground() {
-  const tile = document.createElement("canvas");
-  tile.width = 169;
-  tile.height = 153;
-  const context = tile.getContext("2d");
-  context.fillStyle = "#241160";
-  context.fillRect(0, 0, tile.width, tile.height);
-  const stars = [[13, 18, "✦", "#ffea6a"], [84, 37, ".", "#ff9beb"], [129, 55, "☆", "#a9e8ff"],
-                 [58, 89, "·", "#fff"], [15, 124, "✧", "#ffbde8"], [114, 124, "✶", "#fffcb5"]];
-  context.font = "19px Georgia";
-  for (const [x, y, glyph, color] of stars) {
-    context.fillStyle = color;
-    context.fillText(glyph, x, y);
-  }
-  document.body.background = tile.toDataURL();
+function loadedImage(image) {
+  return image.complete && image.naturalWidth > 0;
 }
 
 for (const cat of cats) {
@@ -136,12 +133,16 @@ for (const cat of cats) {
   cat.link.addEventListener("click", (event) => {
     event.preventDefault();
     if (track.paused) {
-      track.play().catch((error) => {
-        if (error.name !== "AbortError") console.warn("Трек недоступний.", error);
+      const playback = track.play();
+      if (playback && playback.catch) playback.catch((error) => {
+        if (error.name !== "AbortError") {
+          track.hidden = false;
+          console.warn("Трек недоступний.", error);
+        }
       });
     } else track.pause();
   });
-  cat.link.append(cat.canvas);
+  cat.link.appendChild(cat.canvas);
 }
 
 function showMusic(playing) {
@@ -155,7 +156,7 @@ function arrangeCats(columns, width) {
   const body = byId("cats").tBodies[0];
   const cellWidth = Math.floor((width - 52) / columns) - 3;
   if (columns !== catRowLength) {
-    body.replaceChildren();
+    body.innerHTML = "";
     let row;
     cats.forEach((cat, index) => {
       if (index % columns === 0) row = body.insertRow();
@@ -163,7 +164,7 @@ function arrangeCats(columns, width) {
       cell.align = "center";
       cell.vAlign = index % 2 ? "bottom" : "middle";
       cell.bgColor = cat.color;
-      cell.append(cat.link);
+      cell.appendChild(cat.link);
     });
     catRowLength = columns;
   }
@@ -176,7 +177,6 @@ function arrangeCats(columns, width) {
 
 function drawCats(time) {
   cats.forEach((cat, index) => {
-    if (!cat.image.naturalWidth) return;
     const canvas = cat.canvas;
     const context = canvas.getContext("2d");
     const width = canvas.width;
@@ -194,7 +194,7 @@ function drawCats(time) {
     if (disco) {
       const hue = (time / 22 + index * 57) % 360;
       const glow = context.createRadialGradient(width / 2, height * .45, 0, width / 2, height * .45, height);
-      glow.addColorStop(0, `hsl(${hue} 80% 55%)`);
+      glow.addColorStop(0, `hsl(${hue}, 80%, 55%)`);
       glow.addColorStop(1, cat.color);
       context.fillStyle = glow;
       context.fillRect(0, 0, width, height);
@@ -205,8 +205,20 @@ function drawCats(time) {
     const rowHeight = cat.image.naturalHeight / 3;
     const cropTop = cat.image === newCats && cat.row === 1 ? 20 : 0;
     context.drawImage(cat.image, frame * frameWidth, cat.row * rowHeight * 2 + cropTop,
-      frameWidth, rowHeight - cropTop, 0, height * cropTop / rowHeight, width, height * (1 - cropTop / rowHeight)); context.globalCompositeOperation = "source-over"; drawConfetti(time, context, width, height);
+      frameWidth, rowHeight - cropTop, 0, height * cropTop / rowHeight, width, height * (1 - cropTop / rowHeight));
+    context.globalCompositeOperation = "source-over";
+    drawConfetti(time, context, width, height);
   });
+}
+
+function renderCats(time) {
+  if (!loadedImage(originalCats) || !loadedImage(newCats)) return;
+  drawCats(time);
+  if (byId("cats").hidden) {
+    byId("cats").hidden = false;
+    byId("cats-fallback").hidden = true;
+    track.hidden = true;
+  }
 }
 
 useLink("disco", () => {
@@ -245,15 +257,14 @@ const verseContext = verseCanvas.getContext("2d");
 const lowerEffects = ["#ff35bf", "#0b00c6", "#fff000", "#f44248"];
 let verseIndex = 0;
 let verseAnimation = null;
+let pendingDirection = 0;
 
 function changeLine(direction) {
-  if (verseAnimation) return;
-  const next = (verseIndex + direction + poetry.length) % poetry.length;
-  if (reducedMotion.matches) {
-    verseIndex = next;
-    byId("verse").setAttribute("aria-label", poetry[next][0]);
+  if (verseAnimation) {
+    pendingDirection = direction;
     return;
   }
+  const next = (verseIndex + direction + poetry.length) % poetry.length;
   verseAnimation = { start: performance.now(), next, effect: poetry[verseIndex][4] };
 }
 
@@ -284,6 +295,11 @@ function drawVerse(time) {
     if (step >= 1) {
       verseAnimation = null;
       step = 0;
+      if (pendingDirection) {
+        const direction = pendingDirection;
+        pendingDirection = 0;
+        setTimeout(() => changeLine(direction), 0);
+      }
     }
   }
 
@@ -291,21 +307,21 @@ function drawVerse(time) {
   context.fillStyle = background;
   context.fillRect(0, 0, width, height);
   context.strokeStyle = lowerEffects[verseIndex % lowerEffects.length];
-  context.setLineDash([3, 5]);
+  if (context.setLineDash) context.setLineDash([3, 5]);
   context.strokeRect(6.5, 7.5, width - 13, height - 15);
-  context.setLineDash([]);
+  if (context.setLineDash) context.setLineDash([]);
 
   context.save();
   context.translate(width / 2, height / 2);
   if (verseAnimation) {
     const t = leaving ? Math.max(0, step / .49) : (step - .49) / .51;
-    const drift = leaving ? t * t : (1 - t) ** 3;
+    const drift = leaving ? t * t : Math.pow(1 - t, 3);
     if (effect === "rise") {
       context.translate(0, (leaving ? -1 : 1) * height * 1.15 * drift);
       context.rotate((leaving ? -.5 : .65) * drift + Math.sin(t * 14) * drift * .25);
     } else if (effect === "ball") {
       const bounce = Math.abs(Math.sin(t * Math.PI * 2.6));
-      context.translate(0, leaving ? -height * bounce * t / 2 + height * t ** 5 : -height * (1 - t) * bounce - height * (1 - t) ** 12);
+      context.translate(0, leaving ? -height * bounce * t / 2 + height * Math.pow(t, 5) : -height * (1 - t) * bounce - height * Math.pow(1 - t, 12));
       context.scale(1 + .45 * bounce * drift, 1 - .45 * bounce * drift);
       context.rotate(Math.sin(t * 8) * drift * .23);
     } else if (effect === "tornado") {
@@ -352,6 +368,15 @@ function drawVerse(time) {
   context.restore();
 }
 
+function renderPoem(time) {
+  drawVerse(time);
+  drawConfetti(time, verseContext, verseCanvas.width, verseCanvas.height);
+  if (byId("verse").hidden) {
+    byId("verse").hidden = false;
+    byId("verse-fallback").hidden = true;
+  }
+}
+
 const nameDialog = byId("name-dialog");
 const nameInput = byId("name");
 const certificate = byId("diploma-canvas");
@@ -360,11 +385,12 @@ const seal = byId("seal");
 
 function renderCertificate(canvas) {
   const context = canvas.getContext("2d");
+  if (!context || !loadedImage(art) || !loadedImage(seal)) return false;
   const width = canvas.width;
   const height = canvas.height;
   context.fillStyle = "#fff1bc";
   context.fillRect(0, 0, width, height);
-  if (art.naturalWidth) context.drawImage(art, 0, 0, width, height);
+  context.drawImage(art, 0, 0, width, height);
   context.save();
   context.scale(width / 1055, height / 1491);
   context.textAlign = "center";
@@ -396,39 +422,70 @@ function renderCertificate(canvas) {
   context.fillText("за внесок у спільний збір", 527, 818);
   context.fillText("і підтримку, яка має значення.", 527, 874);
 
-  if (seal.naturalWidth) context.drawImage(seal, 595, 976, 245, 245);
+  context.drawImage(seal, 595, 976, 245, 245);
   context.restore();
+  return true;
+}
+
+function showCertificate() {
+  try {
+    if (!renderCertificate(certificate)) return;
+    byId("personalize").hidden = false;
+    byId("diploma-fallback").hidden = true;
+  } catch (error) {
+    byId("personalize").hidden = true;
+    byId("diploma-fallback").hidden = false;
+    console.warn(error);
+  }
 }
 
 function editName() {
-  nameDialog.showModal();
+  nameDialog.hidden = false;
+  if (typeof nameDialog.showModal === "function") nameDialog.showModal();
+  else nameDialog.setAttribute("open", "");
   nameInput.focus();
 }
 
-useLink("personalize", editName);
-nameInput.addEventListener("input", () => renderCertificate(certificate));
+nameDialog.addEventListener("close", () => { nameDialog.hidden = true; });
+nameInput.form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (typeof nameDialog.close === "function") nameDialog.close();
+  else nameDialog.removeAttribute("open");
+  nameDialog.hidden = true;
+});
 
-useLink("download", () => {
+useLink("personalize", editName);
+nameInput.addEventListener("input", showCertificate);
+
+byId("download").addEventListener("click", (event) => {
+  if (byId("personalize").hidden) return;
+  event.preventDefault();
   if (!nameInput.value.trim()) {
     editName();
     return;
   }
-  if (!art.naturalWidth || !seal.naturalWidth) return;
   const output = document.createElement("canvas");
   output.width = 1055;
   output.height = 1491;
-  renderCertificate(output);
-  output.toBlob((blob) => {
-    if (!blob) return;
-    const url = URL.createObjectURL(blob);
+  if (!renderCertificate(output)) return;
+
+  function saveImage(url) {
     const download = document.createElement("a");
     download.href = url;
     download.download = "диплом-за-донат.png";
-    document.body.append(download);
+    document.body.appendChild(download);
     download.click();
-    download.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
-  }, "image/png");
+    document.body.removeChild(download);
+  }
+
+  if (typeof output.toBlob === "function") {
+    output.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      saveImage(url);
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }, "image/png");
+  } else saveImage(output.toDataURL("image/png"));
 });
 
 const confettiColors = ["#ffed00", "#ff4bb9", "#00d7ff", "#9aff36", "#f97034"];
@@ -476,15 +533,20 @@ function resize() {
   verseCanvas.height = width < 520 ? 194 : 205;
   certificate.width = Math.min(490, width - 46);
   certificate.height = Math.round(certificate.width * 1491 / 1055);
-  renderCertificate(certificate);
+  showCertificate();
 }
 
-function tick(time) {
-  drawCats(time);
-  drawVerse(time);
-  drawConfetti(time, verseContext, verseCanvas.width, verseCanvas.height);
-  flyDrones(time);
-  paintDefense(time);
+function startDrawing(draw, restoreFallback) {
+  function tick(time) {
+    try {
+      draw(time);
+    } catch (error) {
+      restoreFallback();
+      console.warn(error);
+      return;
+    }
+    requestAnimationFrame(tick);
+  }
   requestAnimationFrame(tick);
 }
 
@@ -501,7 +563,7 @@ function drawDrone(drone) {
   const context = drone.canvas.getContext("2d");
   const { width, height } = droneSize;
   context.clearRect(0, 0, width, height);
-  if (!droneArt.naturalWidth) return;
+  if (!loadedImage(droneArt)) return;
   const spriteWidth = width - 10;
   const spriteHeight = spriteWidth * droneArt.naturalHeight / droneArt.naturalWidth;
   context.save();
@@ -590,7 +652,7 @@ function createDrone(index) {
     event.preventDefault();
     if (!event.repeat) fireTracer(drone.x + droneSize.width / 2, drone.y + droneSize.height / 2, drone);
   });
-  document.body.append(canvas);
+  document.body.appendChild(canvas);
   respawnDrone(drone, index);
   return drone;
 }
@@ -624,7 +686,7 @@ function flyDrones(time) {
 
   drones.forEach((drone, index) => {
     const visible = drone.canvas.matches(":popover-open");
-    if (nameDialog.open) {
+    if (!nameDialog.hidden) {
       if (visible) drone.canvas.hidePopover();
       return;
     }
@@ -666,6 +728,7 @@ function flyDrones(time) {
 const defenseCanvas = document.createElement("canvas");
 defenseCanvas.setAttribute("popover", "manual");
 defenseCanvas.setAttribute("aria-hidden", "true");
+defenseCanvas.setAttribute("inert", "");
 defenseCanvas.id = "ppo-screen";
 const defenseContext = defenseCanvas.getContext("2d");
 const tracers = [];
@@ -679,8 +742,8 @@ function resizeDefense() {
   vehicle.width = defenseCanvas.width < 700 ? 116 : 160;
   vehicle.height = vehicle.width / 2;
   vehicle.y = defenseCanvas.height - vehicle.height - 7;
-  vehicle.goal = vehiclePosition(vehicle.goal ?? defenseCanvas.width / 2);
-  vehicle.x = vehiclePosition(vehicle.x ?? vehicle.goal);
+  vehicle.goal = vehiclePosition(vehicle.goal === null ? defenseCanvas.width / 2 : vehicle.goal);
+  vehicle.x = vehiclePosition(vehicle.x === null ? vehicle.goal : vehicle.x);
   vehicle.dirty = true;
   tracers.length = 0;
 }
@@ -691,7 +754,7 @@ function vehiclePosition(x) {
 }
 
 function fireTracer(x, y, target = null) {
-  if (vehicle.x === null || nameDialog.open) return;
+  if (vehicle.x === null || !nameDialog.hidden) return;
   vehicle.goal = vehiclePosition(x);
   const startX = vehicle.x + vehicle.width * (vehicle.left ? .237 : -.237);
   const startY = vehicle.y + 1;
@@ -706,7 +769,7 @@ function fireTracer(x, y, target = null) {
 function drawTracer(tracer, time) {
   const elapsed = Math.max(0, time - tracer.start);
   const progress = Math.min(1, elapsed / tracer.duration);
-  const target = tracer.target?.shotAt === null ? tracer.target : null;
+  const target = tracer.target && tracer.target.shotAt === null ? tracer.target : null;
   const endX = target ? target.x + droneSize.width / 2 : tracer.x;
   const endY = target ? target.y + droneSize.height / 2 : tracer.y;
   const deltaX = endX - tracer.startX;
@@ -750,7 +813,7 @@ function paintDefense(time) {
   if (vehicle.x === null) return;
   const seconds = defenseTime === null ? 0 : Math.max(0, Math.min((time - defenseTime) / 1000, .06));
   defenseTime = time;
-  if (nameDialog.open) {
+  if (!nameDialog.hidden) {
     if (defenseCanvas.matches(":popover-open")) defenseCanvas.hidePopover();
     tracers.length = 0;
     vehicle.dirty = true;
@@ -767,7 +830,7 @@ function paintDefense(time) {
   if (!vehicle.dirty && !tracers.length && !vehicle.hadTracers) return;
 
   defenseContext.clearRect(0, 0, defenseCanvas.width, defenseCanvas.height);
-  if (ppoArt.naturalWidth) {
+  if (loadedImage(ppoArt)) {
     defenseContext.save();
     defenseContext.translate(vehicle.x, vehicle.y);
     if (vehicle.left) defenseContext.scale(-1, 1);
@@ -781,8 +844,8 @@ function paintDefense(time) {
   vehicle.dirty = false;
 }
 
-if (typeof HTMLElement.prototype.showPopover === "function") {
-  document.body.append(defenseCanvas);
+function setupGame() {
+  document.body.appendChild(defenseCanvas);
   const defenseStyle = {
     padding: "0px", borderWidth: "0px", backgroundColor: "transparent", pointerEvents: "none"
   };
@@ -791,10 +854,10 @@ if (typeof HTMLElement.prototype.showPopover === "function") {
   defenseAppearance.currentTime = 0;
 
   document.addEventListener("pointermove", (event) => {
-    if (!nameDialog.open) vehicle.goal = vehiclePosition(event.clientX);
+    if (nameDialog.hidden && vehicle.x !== null) vehicle.goal = vehiclePosition(event.clientX);
   });
   document.addEventListener("click", (event) => {
-    if (!event.detail || event.button !== 0 || nameDialog.open) return;
+    if (!event.detail || event.button !== 0 || !nameDialog.hidden) return;
     const shotAt = drones.find((drone) => drone.canvas === event.target && drone.shotAt === null);
     fireTracer(event.clientX, event.clientY, shotAt);
   }, true);
@@ -804,19 +867,60 @@ if (typeof HTMLElement.prototype.showPopover === "function") {
 }
 
 function resizeGame() {
-  resizeDroneField();
-  resizeDefense();
+  if (vehicle.x === null && !defenseCanvas.parentNode) return;
+  try {
+    resizeDroneField();
+    resizeDefense();
+  } catch (error) {
+    stopGame();
+    console.warn(error);
+  }
 }
 
-resizeGame();
-window.addEventListener("resize", resizeGame);
+function stopGame() {
+  vehicle.x = null;
+  while (drones.length) {
+    const drone = drones.pop();
+    if (drone.position) drone.position.cancel();
+    if (drone.canvas.parentNode) drone.canvas.parentNode.removeChild(drone.canvas);
+  }
+  if (defenseCanvas.parentNode) defenseCanvas.parentNode.removeChild(defenseCanvas);
+}
 
-if (reducedMotion.matches) document.querySelector("marquee").stop();
-makeStarBackground();
+function startGame() {
+  if (!defenseContext || typeof HTMLElement.prototype.showPopover !== "function" ||
+      typeof defenseCanvas.animate !== "function") return;
+  try {
+    setupGame();
+    resizeGame();
+    if (vehicle.x === null) return;
+    window.addEventListener("resize", resizeGame);
+    startDrawing((time) => {
+      if (vehicle.x === null) return;
+      flyDrones(time);
+      paintDefense(time);
+    }, stopGame);
+  } catch (error) {
+    stopGame();
+    console.warn(error);
+  }
+}
+
+const marquee = document.querySelector("marquee");
+if (reducedMotion.matches && marquee.stop) marquee.stop();
 resize();
 window.addEventListener("resize", resize);
-for (const image of [art, seal]) image.addEventListener("load", () => renderCertificate(certificate));
-requestAnimationFrame(tick);
+for (const image of [art, seal]) image.addEventListener("load", showCertificate);
+startDrawing(renderCats, () => {
+  byId("cats").hidden = true;
+  byId("cats-fallback").hidden = false;
+  track.hidden = false;
+});
+if (verseContext) startDrawing(renderPoem, () => {
+  byId("verse").hidden = true;
+  byId("verse-fallback").hidden = false;
+});
+startGame();
 </script>
 </body>
 </html>
